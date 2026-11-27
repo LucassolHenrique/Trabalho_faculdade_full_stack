@@ -265,12 +265,93 @@ import { ProdutoController } from '../controller/ProdutoController';
  *           application/json:
  *             example:
  *               message: "Categoria não encontrada"
+ *
+ * /produtos/reajuste-lote:
+ *   post:
+ *     summary: Reajustar preços de produtos de uma categoria em lote
+ *     tags: [Produtos]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [categoriaId, tipo, porcentagem]
+ *             properties:
+ *               categoriaId:
+ *                 type: string
+ *                 format: uuid
+ *               tipo:
+ *                 type: string
+ *                 enum: [aumento, desconto]
+ *               porcentagem:
+ *                 type: number
+ *           example:
+ *             categoriaId: "550e8400-e29b-41d4-a716-446655440000"
+ *             tipo: "desconto"
+ *             porcentagem: 10
+ *     responses:
+ *       200:
+ *         description: Preços reajustados com sucesso
+ *         content:
+ *           application/json:
+ *             example:
+ *               message: "Preços dos produtos da categoria reajustados com sucesso!"
+ *               quantidadeAfetada: 5
+ *       400:
+ *         description: Dados inválidos
+ *       401:
+ *         description: Não autorizado
+ *
+ * /produtos/{id}/estoque:
+ *   patch:
+ *     summary: Ajuste rápido de estoque para um produto
+ *     tags: [Produtos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         schema:
+ *           type: string
+ *         required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [quantidade]
+ *             properties:
+ *               quantidade:
+ *                 type: integer
+ *           example:
+ *             quantidade: 15
+ *     responses:
+ *       200:
+ *         description: Estoque atualizado com sucesso
+ *         content:
+ *           application/json:
+ *             example:
+ *               id: "550e8400-e29b-41d4-a716-446655440010"
+ *               nome: "Notebook Dell"
+ *               estoque: 20
+ *       400:
+ *         description: Dados inválidos
+ *       401:
+ *         description: Não autorizado
+ *       404:
+ *         description: Produto não encontrado
  */
 export function createProdutoRouter(produtoController: ProdutoController): Router {
   const router = Router();
 
   router.get('/', (req, res) => produtoController.getAllProdutos(req, res));
   router.get('/categoria/:categoriaId', (req, res) => produtoController.getProdutosByCategoria(req, res));
+  router.post('/reajuste-lote', (req, res) => produtoController.reajusteLote(req, res));
+  router.patch('/:id/estoque', (req, res) => produtoController.ajustarEstoque(req, res));
   router.get('/:id', (req, res) => produtoController.getProdutoById(req, res));
   router.post('/', (req, res) => produtoController.createProduto(req, res));
   router.put('/:id', (req, res) => produtoController.updateProduto(req, res));

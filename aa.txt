@@ -1,0 +1,13 @@
+Realizar as atividades relacionadas na aula passada:
+
+1) Crie um componente Tabela para trabalhar com os dados de produto.
+
+2) Crie um componente FavoriteColor, utilizando useState, que muda a cor do botão e a descrição. A cor da letra padrão é azul (e o nome), quando clica no botão, muda a cor e o nome do botão para vermelho. Se clicar novamente, volta para o Azul.
+
+3) Crie o projeto App Produtos React. Crie o projeto Livraria (semelhante ao App Livraria JS) adaptando o layout utilizando W3CSS. Realize a carga dos produtos (sem utilização de API - a partir de um arquivo JSON)
+
+4) Crie um componente Carroussel e o componente Menu (estilo o App Livraria JS) 
+
+A entrega deve ser realizada por arquivo zip (sem node_modules) ou relacionando o link do GitHub (repositório público) utilizando comentários.
+
+Entrega: 11/06 - 19h00

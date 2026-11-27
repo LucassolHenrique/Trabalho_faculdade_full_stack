@@ -76,4 +76,28 @@ export class ProdutoController {
       res.status(404).json({ message: error.message });
     }
   }
+
+  async reajusteLote(req: Request, res: Response): Promise<void> {
+    try {
+      const { categoriaId, tipo, porcentagem } = req.body;
+      const result = await this.produtoService.reajusteLote(categoriaId, tipo, Number(porcentagem));
+      res.status(200).json({
+        message: 'Preços dos produtos da categoria reajustados com sucesso!',
+        ...result
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  }
+
+  async ajustarEstoque(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+      const { quantidade } = req.body;
+      const produto = await this.produtoService.ajustarEstoque(id, Number(quantidade));
+      res.status(200).json(produto);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  }
 }

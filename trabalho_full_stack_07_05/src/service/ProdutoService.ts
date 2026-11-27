@@ -101,4 +101,56 @@ export class ProdutoService {
 
     return this.produtoRepository.delete(id);
   }
+
+  async reajusteLote(
+    categoriaId: string,
+    tipo: 'aumento' | 'desconto',
+    porcentagem: number
+  ): Promise<{ quantidadeAfetada: number }> {
+    if (!categoriaId) {
+      throw new Error('Categoria é obrigatória');
+    }
+    if (porcentagem <= 0) {
+      throw new Error('Porcentagem deve ser maior que zero');
+    }
+    if (tipo !== 'aumento' && tipo !== 'desconto') {
+      throw new Error('Tipo de reajuste inválido');
+    }
+
+    // Valida se a categoria existe
+    await this.categoriaService.getCategoriaById(categoriaId);
+
+    const produtos = await this.produtoRepository.findByCategoria(categoriaId);
+    
+    for (const produto of produtos) {
+      let novoPreco = produto.preco;
+      if (tipo === 'aumento') {
+        novoPreco = Number((produto.preco * (1 + porcentagem / 100)).toFixed(2));
+      } else {
+        novoPreco = Number((produto.preco * (1 - porcentagem / 100)).toFixed(2));
+      }
+
+      if (novoPreco <= 0) {
+        throw new Error(`O reajuste faria com que o produto "${produto.nome}" ficasse com preço menor ou igual a zero`);
+      }
+
+      await this.produtoRepository.update(produto.id, { preco: novoPreco });
+    }
+
+    return { quantidadeAfetada: produtos.length };
+  }
+
+  async ajustarEstoque(id: string, quantidade: number): Promise<Produto | null> {
+    const produto = await this.produtoRepository.findById(id);
+    if (!produto) {
+      throw new Error('Produto não encontrado');
+    }
+
+    const novoEstoque = produto.estoque + quantidade;
+    if (novoEstoque < 0) {
+      throw new Error('O estoque resultante não pode ser negativo');
+    }
+
+    return this.produtoRepository.update(id, { estoque: novoEstoque });
+  }
 }
